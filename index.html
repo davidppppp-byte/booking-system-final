@@ -4039,11 +4039,19 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
     msg.classList.add('hidden');
 
     var participants = document.getElementById('adminAddParticipants').value || currentAdmin || 'david';
-    // 手動新增前先檢查衝突（含待審核的預約）。有衝突時要管理者明確確認才會新增，
-    // 不再像以前一樣只顯示提醒就直接寫入。
+    // 手動新增前先檢查衝突（含待審核的預約），不再像以前一樣只顯示提醒就直接寫入：
+    //  ・會議室已被佔用 → 一律擋下，管理者也不例外
+    //  ・只是主管自己的時間重疊（地點沒有衝突）→ 請管理者確認後才新增
     var conflict = findConflict(bookings, date, location, start, end, null, 'david', participants, true);
-    if(conflict && !confirm('⚠ ' + conflictMessage(conflict, location) +
-        '\n\n如果這其實是同一場會議，就不需要重複新增。\n仍然要新增嗎？')) return;
+    if(conflict){
+      var roomTaken = conflict.type !== 'block' && conflict.location === location && ROOM_LOCATIONS.indexOf(location) > -1;
+      if(roomTaken){
+        msg.textContent = '無法新增：' + conflictMessage(conflict, location) + '如果這其實是同一場會議，就不需要重複新增。';
+        msg.classList.remove('hidden');
+        return;
+      }
+      if(!confirm('⚠ ' + conflictMessage(conflict, location) + '\n\n仍然要新增嗎？')) return;
+    }
 
     insertBooking({
       applicant: applicant, attendees: attendees, date: date,
@@ -4060,7 +4068,10 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
       return refreshData();
     }).catch(function(err){
       console.error('手動新增失敗', err);
-      msg.textContent = '新增失敗，請確認網路連線後再試一次';
+      msg.textContent = isRoomConflict(err)
+        ? '無法新增：這個時段的會議室剛剛被其他人預約了，請更換時間或地點。'
+        : '新增失敗，請確認網路連線後再試一次';
+      if(isRoomConflict(err)) refreshData();
       msg.classList.remove('hidden');
     });
   }
