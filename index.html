@@ -2227,6 +2227,26 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
     });
   }
 
+  // 一次寫入多筆（週期預約）：同一個請求、全部成功或全部失敗，不會只寫進一半
+  function insertBookings(list){
+    return supabaseClient.from(TABLE_NAME).insert(list.map(bookingToRow)).select().then(function(res){
+      if(res.error) throw res.error;
+      return (res.data || []).map(rowToBooking);
+    });
+  }
+  // 資料庫的防重複規則（supabase-room-conflict.sql）擋下來時會回傳這個錯誤
+  function isRoomConflict(err){
+    return !!err && (err.code === '23P01' || String(err.message || '').indexOf('ROOM_CONFLICT') > -1);
+  }
+  // 送出的瞬間被別人搶先預約：更新畫面並提示改時間
+  function showRaceConflict(err, recheck){
+    if(!isRoomConflict(err)) return false;
+    document.getElementById('conflictModalMsg').textContent = '這個時段的會議室剛剛被其他人預約了，請重新選擇時間或會議室。';
+    document.getElementById('conflictModal').classList.remove('hidden');
+    refreshData().then(recheck, function(){});
+    return true;
+  }
+
   function updateBookingStatus(id, status){
     return updateBookingFields(id, {status: status});
   }
@@ -2260,6 +2280,7 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
     });
   }
   function adminErrorText(err, fallback){
+    if(isRoomConflict(err)) return '無法完成：這個時段的會議室已經被其他預約佔用，請先處理衝突的那一筆預約。';
     return err && err.noRows ? '操作沒有成功：登入可能已過期，或這筆資料已被別人更動。請重新整理後再試一次。' : fallback;
   }
 
@@ -2423,13 +2444,13 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
         checkRoomConflict();
         return null;
       }
-      return Promise.all(recurDates.map(function(d){
-        return insertBooking({
+      return insertBookings(recurDates.map(function(d){
+        return {
           applicant: applicant, attendees: '', date: d, location: location,
           start: start, end: end, subject: subject, status: 'approved',
           type: 'meeting', bookingMode: 'room',
           department: department, attendeeCount: parseInt(attendeeCount,10)||null, notes: notes
-        });
+        };
       }));
     }).then(function(results){
       if(results === null) return;
@@ -2455,6 +2476,7 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
         }, 2200);
       });
     }).catch(function(err){
+      if(showRaceConflict(err, checkRoomConflict)) return;
       console.error('會議室登記失敗', err);
       msg.textContent = '登記失敗，請確認網路連線後再試一次';
       msg.classList.remove('hidden');
@@ -2851,12 +2873,10 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
         checkConflict();
         return null;
       }
-      return Promise.all(recurDates.map(function(d){
-        return insertBooking({ applicant: applicant, attendees: attendees, date: d,
+      return insertBookings(recurDates.map(function(d){
+        return { applicant: applicant, attendees: attendees, date: d,
           location: location, start: start, end: end, subject: subject, status: 'pending',
-          participants: participants,
-          approverDavid: participants==='yawas' ? null : null,
-          approverYawas: participants==='david' ? null : null });
+          participants: participants, approverDavid: null, approverYawas: null };
       }));
     }).then(function(results){
       if(results === null) return;
@@ -2896,6 +2916,7 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
         }, 2200);
       });
     }).catch(function(err){
+      if(showRaceConflict(err, checkConflict)) return;
       console.error('送出失敗', err);
       formMsg.textContent = '送出失敗，請確認網路連線是否正常，或聯絡管理者';
       formMsg.classList.remove('hidden');
@@ -4018,11 +4039,11 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
     msg.classList.add('hidden');
 
     var participants = document.getElementById('adminAddParticipants').value || currentAdmin || 'david';
-    var conflict = findConflict(bookings, date, location, start, end, null, 'david', participants);
-    if(conflict){
-      msg.textContent = '提醒：此時段有衝突（' + conflict.subject + '），仍可繼續新增，請確認是否繼續？';
-      msg.classList.remove('hidden');
-    }
+    // 手動新增前先檢查衝突（含待審核的預約）。有衝突時要管理者明確確認才會新增，
+    // 不再像以前一樣只顯示提醒就直接寫入。
+    var conflict = findConflict(bookings, date, location, start, end, null, 'david', participants, true);
+    if(conflict && !confirm('⚠ ' + conflictMessage(conflict, location) +
+        '\n\n如果這其實是同一場會議，就不需要重複新增。\n仍然要新增嗎？')) return;
 
     insertBooking({
       applicant: applicant, attendees: attendees, date: date,
