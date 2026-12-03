@@ -293,7 +293,8 @@ header.top::after {
 }
 @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
 
-.field label {
+.field label,
+.field .field-label {
   display: block;
   font-size: 12px;
   font-weight: 700;
@@ -1240,6 +1241,189 @@ footer.bottom {
 }
 button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
 
+
+/* ═══════════════════════════════════════════════════════
+   V2 — layout, calendar-first, legend, heat map, touch targets
+   ═══════════════════════════════════════════════════════ */
+.main-layout { display: block; }
+.main-layout .cal-col .section-heading { margin-top: 0; }
+.book-col .section-heading { margin-top: 44px; }
+@media (min-width: 1180px) {
+  #mainView .container { max-width: 1360px; }
+  .main-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 440px;
+    gap: 36px;
+    align-items: start;
+  }
+  .book-col .section-heading { margin-top: 0; }
+  .book-col .card { padding: 22px 20px 20px; }
+  .book-col .form-grid { gap: 14px 12px; }
+  .book-col .mode-btn { padding: 13px 14px; }
+}
+
+/* ── Legend ── */
+.cal-legend {
+  display: flex; flex-wrap: wrap; gap: 6px 16px;
+  margin: -4px 0 14px; font-size: 12px; color: var(--ink-2);
+}
+.cal-legend .lg { display: inline-flex; align-items: center; gap: 6px; }
+.cal-legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.cal-legend .lg-block {
+  background: repeating-linear-gradient(135deg, #1A1610 0 3px, rgba(26,22,16,.45) 3px 6px);
+}
+
+/* ── Day view: track headers + click-to-book ── */
+.timeline-main { flex: 1; min-width: 320px; }
+.timeline-grid { cursor: cell; }
+.track-head {
+  display: flex; height: 34px;
+  border-bottom: 1px solid var(--border-2);
+  background: var(--surface-2);
+}
+.th-cell {
+  display: flex; align-items: center; gap: 7px;
+  padding: 0 12px; font-size: 12px; font-weight: 700; color: var(--ink-2);
+  white-space: nowrap; overflow: hidden;
+}
+.th-cell + .th-cell { border-left: 1px solid var(--border); }
+.th-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.hours-head { height: 34px; border-bottom: 1px solid var(--border-2); }
+.timeline-empty-overlay { pointer-events: none; text-align: center; padding: 0 16px; }
+.slot-ghost {
+  position: absolute; height: 28px;
+  border: 1.5px dashed var(--gold-mid); background: var(--gold-bg); color: var(--gold);
+  border-radius: 6px; font-size: 11px; font-weight: 700; font-family: var(--mono);
+  display: flex; align-items: center; padding: 0 10px;
+  pointer-events: none; z-index: 2; opacity: .92;
+}
+.slot-ghost.room { border-color: var(--teal-mid); background: var(--teal-bg); color: var(--teal); }
+.cal-hint { font-size: 12px; color: var(--ink-3); margin: 10px 2px 0; }
+.day-chip.weekend:not(.active) { opacity: .48; }
+.day-chip.weekend.has-events:not(.active) { opacity: .8; }
+.week-col-head { cursor: pointer; }
+.week-col-head:hover .wch-date { text-decoration: underline; }
+
+@keyframes cardFlash {
+  0%   { box-shadow: 0 0 0 0 var(--gold-ring), var(--shadow-md); }
+  30%  { box-shadow: 0 0 0 7px var(--gold-ring), var(--shadow-md); }
+  100% { box-shadow: 0 0 0 0 transparent, var(--shadow-md); }
+}
+.card.flash { animation: cardFlash 1.3s ease; }
+
+/* ── Toast + status notice ── */
+.toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
+  background: var(--ink); color: #fff; padding: 11px 18px;
+  border-radius: var(--r-md); font-size: 13.5px; box-shadow: var(--shadow-lg);
+  z-index: 80; max-width: calc(100vw - 32px); text-align: center;
+}
+.status-notice {
+  background: var(--surface); border: 1.5px solid var(--gold-mid);
+  border-radius: var(--r-lg); padding: 14px 16px; margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+}
+.sn-title { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+.sn-item { font-size: 13px; color: var(--ink-2); padding: 3px 0; }
+.sn-item b.ok { color: var(--ok); }
+.sn-item b.no { color: var(--err); }
+.sn-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.sn-btn {
+  padding: 7px 14px; border-radius: var(--r-sm); border: 1.5px solid var(--border);
+  background: var(--surface-2); color: var(--ink-2); font-size: 12.5px; font-weight: 700;
+}
+.sn-btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+/* ── 我的預約 ── */
+.lookup-row input { min-width: 0; }
+.my-empty { padding: 28px 20px; }
+.past-bookings { margin-top: 6px; }
+.past-bookings summary {
+  cursor: pointer; font-size: 13px; color: var(--ink-2); font-weight: 600; padding: 10px 2px;
+}
+.past-bookings .booking-row { opacity: .78; }
+.ics-btn, .ep-ics {
+  padding: 7px 13px; border-radius: var(--r-sm);
+  border: 1.5px solid var(--border); background: var(--surface-2);
+  color: var(--ink-2); font-size: 12.5px; font-weight: 700; white-space: nowrap;
+  font-family: inherit; cursor: pointer; transition: border-color .12s, color .12s;
+}
+.ics-btn:hover, .ep-ics:hover { border-color: var(--gold-mid); color: var(--gold); }
+.ep-actions { padding: 0 16px 14px; }
+.ep-ics { width: 100%; }
+.name-suggest-row { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center; }
+.name-suggest {
+  padding: 6px 14px; border-radius: 20px; border: 1.5px solid var(--gold-mid);
+  background: var(--gold-bg); color: var(--gold); font-size: 13px; font-weight: 700;
+}
+
+/* ── Usage (collapsed) + heat map ── */
+.usage-details { margin-top: 44px; }
+.usage-details summary {
+  list-style: none; cursor: pointer;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  border-bottom: 1px solid var(--border); padding-bottom: 10px;
+}
+.usage-details summary::-webkit-details-marker { display: none; }
+.usage-details .hint { font-size: 12px; color: var(--ink-3); }
+.ud-title { font-family: var(--serif); font-size: 17px; font-weight: 600; color: var(--ink); }
+.ud-title::before {
+  content: '▸'; display: inline-block; margin-right: 8px; color: var(--ink-3);
+  transition: transform .15s;
+}
+.usage-details[open] .ud-title::before { transform: rotate(90deg); }
+.usage-details .card { margin-top: 16px; }
+.ud-note { font-weight: 500; color: var(--ink-3); margin-left: 4px; }
+.heat { display: grid; gap: 3px; max-width: 600px; }
+.heat-hour, .heat-day {
+  font-size: 10.5px; font-family: var(--mono); color: var(--ink-3);
+  display: flex; align-items: center; justify-content: center;
+}
+.heat-day { justify-content: flex-start; font-family: var(--sans); font-weight: 600; }
+.heat-day.today { color: var(--ink); }
+.heat-cell {
+  height: 26px; border-radius: 4px; background: var(--surface-2);
+  border: 1px solid var(--border-2); font-size: 11px; font-weight: 700; color: var(--gold);
+  display: flex; align-items: center; justify-content: center; font-family: var(--mono);
+}
+.heat-cell.dark { color: #fff; }
+
+/* ── Phone: compact calendar controls, no sideways scrolling in the day view ── */
+@media (max-width: 560px) {
+  .nav-txt { display: none; }
+  #prevDayBtn, #nextDayBtn { min-width: 44px; font-size: 17px; }
+  .cal-controls .date-label { flex: 1 1 210px; min-width: 210px; text-align: center; font-size: 14px; }
+  .jump-date { margin-left: 0; flex: 1; min-width: 0; }
+  .timeline-hours { flex-basis: 46px; }
+  .hour-row { padding: 5px 4px; font-size: 10px; }
+  .timeline-main, .timeline-grid { min-width: 0; }
+  .th-cell { padding: 0 8px; font-size: 11px; gap: 5px; }
+  .event-block { padding-left: 8px; padding-right: 6px; }
+}
+
+/* ── Admin login (email mode) ── */
+.modal input[type="email"] { letter-spacing: 0; }
+.admin-mode-note { font-size: 11.5px; color: var(--ink-3); margin: 12px 0 0; }
+
+/* ── Touch targets: at least 44px on phones / touch screens ── */
+@media (pointer: coarse), (max-width: 640px) {
+  .dur-chip, .slot-chip, .nav-btn, .participant-btn, .tab-btn, .action-btn,
+  .cancel-booking-btn, .ics-btn, .ep-ics, .next-slot-btn, .ghost-btn, .name-suggest,
+  .sn-btn, .sub-btn, .admin-search-clear, .jump-date, .lookup-btn, .dept-add-btn { min-height: 44px; }
+  .cfil-btn, .vtog-btn { min-height: 44px; padding-left: 15px; padding-right: 15px; }
+  .week-day-nav .wdn-arrow { min-width: 48px; min-height: 44px; }
+  .day-chip { min-height: 58px; }
+  .recur-toggle-row { padding-top: 0; padding-bottom: 0; }
+  .recur-toggle-row input[type=checkbox] { width: 22px; height: 22px; }
+  .recur-toggle-row label { flex: 1; padding: 13px 0; }
+  .admin-link { padding: 13px 8px; }
+  .ep-close { width: 36px; height: 36px; top: 6px; right: 6px; }
+  .ep-close::after { content: ''; position: absolute; inset: -6px; }
+  .dept-del-btn { min-width: 44px; min-height: 44px; }
+  .past-bookings summary { padding: 14px 2px; }
+  .usage-details summary { min-height: 44px; align-items: center; }
+}
+
 /* Yawas / both color vars for JS */
 :root {
   --yawas-color: #1E4E90;
@@ -1272,6 +1456,73 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
       </div>
     </div>
 
+    <div id="statusNotice" class="status-notice hidden" role="status" aria-live="polite"></div>
+
+    <div class="main-layout">
+    <section class="cal-col" aria-labelledby="calHeading">
+    <div class="section-heading">
+      <h2 id="calHeading">會議行事曆</h2>
+      <span class="hint">顯示已核准的主管行程與會議室預約</span>
+    </div>
+
+    <div class="cal-legend" aria-label="顏色說明">
+      <span class="lg"><i style="background:#A66A2C"></i>David</span>
+      <span class="lg"><i style="background:#3B6EA5"></i>Yawas</span>
+      <span class="lg"><i style="background:#7C5C8C"></i>兩位主管</span>
+      <span class="lg"><i style="background:#3E6E66"></i>會議室預約</span>
+      <span class="lg"><i class="lg-block"></i>主管不開放時段</span>
+    </div>
+
+    <div class="cal-controls">
+      <button type="button" class="nav-btn" id="prevDayBtn" aria-label="前一天">‹<span class="nav-txt"> 前一天</span></button>
+      <span class="date-label" id="timelineDateLabel"></span>
+      <button type="button" class="nav-btn" id="nextDayBtn" aria-label="後一天"><span class="nav-txt">後一天 </span>›</button>
+      <button type="button" class="nav-btn" id="todayBtn">今天</button>
+      <button type="button" class="nav-btn" id="mainRefreshBtn" title="重新整理資料" aria-label="重新整理資料">⟳</button>
+      <input type="date" id="jumpDate" class="jump-date" aria-label="跳到指定日期">
+      <div class="cal-filter" role="group" aria-label="篩選行程">
+        <button type="button" class="cfil-btn active" id="filterAllBtn">全部</button>
+        <button type="button" class="cfil-btn" id="filterDavidBtn">David</button>
+        <button type="button" class="cfil-btn" id="filterYawasBtn">Yawas</button>
+      </div>
+      <div class="view-toggle" role="group" aria-label="檢視方式">
+        <button type="button" class="vtog-btn active" id="viewDayBtn" aria-label="日檢視">日</button>
+        <button type="button" class="vtog-btn" id="viewWeekBtn" aria-label="週檢視">週</button>
+      </div>
+    </div>
+
+    <div class="day-strip" id="dayStrip"></div>
+
+    <div id="dayView">
+      <div class="timeline-card">
+        <div class="timeline-wrap">
+          <div class="timeline-hours" id="timelineHours"></div>
+          <div class="timeline-main">
+            <div class="track-head" id="trackHead"></div>
+            <div class="timeline-grid" id="timelineGrid"></div>
+          </div>
+        </div>
+      </div>
+      <p class="cal-hint">💡 點行事曆上的空白時段，會自動把日期和時間帶入預約表單。</p>
+    </div>
+
+    <div id="weekView" class="hidden">
+      <div class="week-day-nav" id="weekDayNav">
+        <button type="button" class="wdn-arrow" id="wdnPrev" aria-label="前一天">‹</button>
+        <div class="wdn-label" id="wdnLabel">週一<small>10/21</small></div>
+        <button type="button" class="wdn-arrow" id="wdnNext" aria-label="後一天">›</button>
+      </div>
+      <div class="week-grid" id="weekGrid"></div>
+      <p class="cal-hint">💡 點日期可切換到當天的日檢視。</p>
+    </div>
+    </section>
+
+    <section class="book-col" id="bookSection" aria-labelledby="bookHeading">
+    <div class="section-heading">
+      <h2 id="bookHeading">新增預約</h2>
+      <span class="hint">先選擇預約類型</span>
+    </div>
+
     <!-- 模式切換 -->
     <div class="mode-switcher">
       <button type="button" class="mode-btn active" id="modeDavidBtn">
@@ -1293,7 +1544,7 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
         <div class="form-grid">
           <div class="field">
             <label for="applicantInput">預約人<span class="req">*</span></label>
-            <input type="text" id="applicantInput" placeholder="必填">
+            <input type="text" id="applicantInput" placeholder="必填" list="nameList" autocomplete="off">
           </div>
           <div class="field">
             <label for="attendeesInput">與會人<span class="opt">選填</span></label>
@@ -1301,8 +1552,8 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
           </div>
 
           <div class="field full">
-            <label>出席者<span class="req">*</span></label>
-            <div class="participants-row" id="participantsRow">
+            <span class="field-label" id="participantsLabel">出席者<span class="req">*</span></span>
+            <div class="participants-row" id="participantsRow" role="group" aria-labelledby="participantsLabel">
               <button type="button" class="participant-btn active" data-p="david">🤝 David</button>
               <button type="button" class="participant-btn" data-p="yawas">👩 Yawas</button>
               <button type="button" class="participant-btn" data-p="both">👥 兩位都需要</button>
@@ -1357,14 +1608,14 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
           </div>
           <div id="davidRecurOptions" class="recur-options hidden">
             <div class="field">
-              <label>重複頻率</label>
+              <label for="davidRecurFreq">重複頻率</label>
               <select id="davidRecurFreq">
                 <option value="7">每週</option>
                 <option value="14">每兩週</option>
               </select>
             </div>
             <div class="field">
-              <label>共幾次（含第一次）</label>
+              <label for="davidRecurCount">共幾次（含第一次）</label>
               <select id="davidRecurCount">
                 <option value="2">2 次</option>
                 <option value="3">3 次</option>
@@ -1387,7 +1638,7 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
       <div class="form-grid">
         <div class="field">
           <label for="roomApplicant">申請人<span class="req">*</span></label>
-          <input type="text" id="roomApplicant" placeholder="必填">
+          <input type="text" id="roomApplicant" placeholder="必填" list="nameList" autocomplete="off">
         </div>
         <div class="field">
           <label for="roomDepartment">部門<span class="req">*</span></label>
@@ -1450,14 +1701,14 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
         </div>
         <div id="roomRecurOptions" class="recur-options room-recur hidden">
           <div class="field">
-            <label>重複頻率</label>
+            <label for="roomRecurFreq">重複頻率</label>
             <select id="roomRecurFreq">
               <option value="7">每週</option>
               <option value="14">每兩週</option>
             </select>
           </div>
           <div class="field">
-            <label>共幾次（含第一次）</label>
+            <label for="roomRecurCount">共幾次（含第一次）</label>
             <select id="roomRecurCount">
               <option value="2">2 次</option>
               <option value="3">3 次</option>
@@ -1474,88 +1725,54 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
       </div>
     </div>
 
-    <div class="section-heading">
-      <h2>查詢預約狀態</h2>
-      <span class="hint">輸入送出申請時填寫的姓名</span>
+    </section>
+    </div>
+
+    <div class="section-heading" id="mySection">
+      <h2>我的預約</h2>
+      <span class="hint">輸入姓名，查看審核進度、取消預約或加入行事曆</span>
     </div>
 
     <div class="card">
       <div class="lookup-row">
-        <input type="text" id="lookupNameInput" placeholder="輸入您的姓名">
+        <input type="text" id="lookupNameInput" placeholder="輸入您的姓名" list="nameList" autocomplete="off" aria-label="姓名">
         <button type="button" class="lookup-btn" id="lookupBtn">查詢</button>
       </div>
       <div id="lookupResults"></div>
     </div>
 
-
-    <div class="section-heading">
-      <h2>本週會議室使用率</h2>
-      <span class="hint" id="usageWeekLabel"></span>
-    </div>
-    <div class="card" style="margin-bottom:0;">
-      <div class="usage-grid" id="usageGrid"></div>
-      <div class="usage-detail">
-        <div class="usage-detail-title">最忙時段</div>
-        <div class="peak-chips" id="peakChips"></div>
-      </div>
-    </div>
-
-    <div class="section-heading">
-      <h2>會議行事曆</h2>
-      <span class="hint">顯示已核准的 David 行程與會議室預約</span>
-    </div>
-
-    <div class="cal-controls">
-      <button type="button" class="nav-btn" id="prevDayBtn">‹ 前一天</button>
-      <span class="date-label" id="timelineDateLabel"></span>
-      <button type="button" class="nav-btn" id="nextDayBtn">後一天 ›</button>
-      <button type="button" class="nav-btn" id="todayBtn">今天</button>
-      <button type="button" class="nav-btn" id="mainRefreshBtn" title="重新整理資料">⟳</button>
-      <input type="date" id="jumpDate" class="jump-date">
-      <div class="cal-filter">
-        <button type="button" class="cfil-btn active" id="filterAllBtn">全部</button>
-        <button type="button" class="cfil-btn" id="filterDavidBtn">David</button>
-        <button type="button" class="cfil-btn" id="filterYawasBtn">Yawas</button>
-      </div>
-      <div class="view-toggle">
-        <button type="button" class="vtog-btn active" id="viewDayBtn">日</button>
-        <button type="button" class="vtog-btn" id="viewWeekBtn">週</button>
-      </div>
-    </div>
-
-    <div class="day-strip" id="dayStrip"></div>
-
-    <div id="dayView">
-      <div class="timeline-card">
-        <div class="timeline-wrap">
-          <div class="timeline-hours" id="timelineHours"></div>
-          <div class="timeline-grid" id="timelineGrid"></div>
+    <details class="usage-details" id="usageDetails">
+      <summary>
+        <span class="ud-title">本週會議室使用率</span>
+        <span class="hint" id="usageWeekLabel"></span>
+      </summary>
+      <div class="card">
+        <div class="usage-grid" id="usageGrid"></div>
+        <div class="usage-detail">
+          <div class="usage-detail-title">各時段使用中的會議室數<span class="ud-note">（共 4 間，顏色越深越滿）</span></div>
+          <div class="heat" id="usageHeat"></div>
         </div>
       </div>
-    </div>
+    </details>
 
-    <div id="weekView" class="hidden">
-      <div class="week-day-nav" id="weekDayNav">
-        <button type="button" class="wdn-arrow" id="wdnPrev">‹</button>
-        <div class="wdn-label" id="wdnLabel">週一<small>10/21</small></div>
-        <button type="button" class="wdn-arrow" id="wdnNext">›</button>
-      </div>
-      <div class="week-grid" id="weekGrid"></div>
-    </div>
+    <datalist id="nameList"></datalist>
 
     <footer class="bottom">
-      <p>蒙恩聽障烘焙坊・內部使用　·　<button type="button" class="admin-link" id="adminLinkBtn">管理者登入<span id="pendingBadge" class="pending-badge hidden"></span></button></p>
+      <p>蒙恩聽障烘焙坊・內部使用　·　<button type="button" class="admin-link" id="adminLinkBtn"><span id="adminLinkText">管理者登入</span><span id="pendingBadge" class="pending-badge hidden"></span></button></p>
     </footer>
   </div>
 
   <div id="eventPopupOverlay" class="event-popup-overlay hidden"></div>
-  <div id="eventPopup" class="event-popup hidden">
+  <div id="eventPopup" class="event-popup hidden" role="dialog" aria-label="會議詳情">
     <div class="event-popup-header" id="eventPopupHeader">
       <div class="ep-time" id="epTime"></div>
       <div class="ep-subject" id="epSubject"></div>
-      <button type="button" class="ep-close" id="epClose">✕</button>
+      <button type="button" class="ep-close" id="epClose" aria-label="關閉">✕</button>
     </div>
     <div class="event-popup-body" id="eventPopupBody"></div>
+    <div id="epActions" class="ep-actions hidden">
+      <button type="button" class="ep-ics" id="epIcsBtn">＋ 加入我的行事曆（.ics）</button>
+    </div>
     <div id="epAdminActions" class="ep-admin-actions hidden">
       <button type="button" class="ep-delete-btn" id="epDeleteBtn">刪除此預約</button>
     </div>
@@ -1569,16 +1786,17 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
       <div class="actions">
         <button type="button" class="ghost-btn" id="adminRefreshBtn">⟳ 重新整理</button>
         <button type="button" class="ghost-btn" id="backToMainBtn">返回預約頁面</button>
+        <button type="button" class="ghost-btn" id="adminLogoutBtn">登出</button>
       </div>
     </div>
     <p class="admin-sub">審核同仁送出的會議預約申請，或自行封鎖時段（例如請假、已安排行程），讓同仁無法在該時段預約。</p>
 
     <div class="admin-search-bar">
-      <input type="text" id="adminSearchName" placeholder="🔍 搜尋姓名或主題…" autocomplete="off">
-      <select id="adminSearchDept"><option value="">所有部門</option></select>
-      <input type="date" id="adminSearchFrom" title="開始日期">
+      <input type="text" id="adminSearchName" placeholder="🔍 搜尋姓名或主題…" autocomplete="off" aria-label="搜尋姓名或主題">
+      <select id="adminSearchDept" aria-label="依部門篩選"><option value="">所有部門</option></select>
+      <input type="date" id="adminSearchFrom" title="開始日期" aria-label="開始日期">
       <span class="admin-search-sep">—</span>
-      <input type="date" id="adminSearchTo" title="結束日期">
+      <input type="date" id="adminSearchTo" title="結束日期" aria-label="結束日期">
       <button type="button" class="admin-search-clear" id="adminSearchClear">清除</button>
     </div>
 
@@ -1596,8 +1814,8 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
       <p style="margin:0 0 14px;font-size:13.5px;color:var(--ink-2);">直接建立一筆「已通過」的會議，適合口頭或 LINE 口頭約定的情況。</p>
       <div class="form-grid">
         <div class="field full">
-          <label>此行程屬於<span class="req">*</span></label>
-          <div class="participants-row" id="adminAddParticipantsRow">
+          <span class="field-label" id="adminAddParticipantsLabel">此行程屬於<span class="req">*</span></span>
+          <div class="participants-row" id="adminAddParticipantsRow" role="group" aria-labelledby="adminAddParticipantsLabel">
             <button type="button" class="participant-btn" data-p="david">🤝 David</button>
             <button type="button" class="participant-btn" data-p="yawas">👩 Yawas</button>
             <button type="button" class="participant-btn" data-p="both">👥 兩位都有</button>
@@ -1606,7 +1824,7 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
         </div>
         <div class="field">
           <label for="adminAddApplicant">對方（預約人）<span class="req">*</span></label>
-          <input type="text" id="adminAddApplicant" placeholder="必填">
+          <input type="text" id="adminAddApplicant" placeholder="必填" list="nameList" autocomplete="off">
         </div>
         <div class="field">
           <label for="adminAddAttendees">與會人<span class="opt">選填</span></label>
@@ -1665,7 +1883,7 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
       <p class="admin-sub" style="margin-bottom:16px;">新增或刪除部門，變更後預約表單的部門選單會立即更新。預設部門無法刪除。</p>
       <div class="dept-list" id="deptList"></div>
       <div class="dept-add-row">
-        <input type="text" id="deptAddInput" placeholder="輸入部門名稱">
+        <input type="text" id="deptAddInput" placeholder="輸入部門名稱" aria-label="新增部門名稱">
         <button type="button" class="dept-add-btn" id="deptAddBtn">新增</button>
       </div>
     </div>
@@ -1679,7 +1897,7 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
   <div class="modal">
     <div class="modal-icon">✓</div>
     <h3>預約已送出</h3>
-    <p>審核後將出現於行事曆中，您也可以在下方「查詢預約狀態」隨時查看結果。</p>
+    <p>審核後將出現於行事曆中，您也可以在「我的預約」隨時查看結果。</p>
     <button type="button" class="primary-btn" id="closeSuccessModal">知道了</button>
   </div>
 </div>
@@ -1702,11 +1920,12 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
   </div>
 </div>
 
-<div id="adminPasswordModal" class="modal-overlay hidden">
+<div id="adminPasswordModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="adminLoginTitle">
   <div class="modal">
-    <h3>管理者登入</h3>
-    <p>請輸入管理密碼以進入審核後台</p>
-    <input type="password" id="adminPasswordInput" placeholder="密碼" autocomplete="off">
+    <h3 id="adminLoginTitle">管理者登入</h3>
+    <p id="adminLoginDesc">請輸入管理密碼以進入審核後台</p>
+    <input type="email" id="adminEmailInput" class="hidden" placeholder="Email" autocomplete="username" aria-label="管理者 Email">
+    <input type="password" id="adminPasswordInput" placeholder="密碼" autocomplete="current-password" aria-label="管理密碼">
     <div class="error-text hidden" id="adminPasswordError">密碼錯誤，請再試一次</div>
     <div class="modal-btn-row">
       <button type="button" class="ghost-btn" id="cancelAdminPasswordBtn">取消</button>
@@ -1714,6 +1933,8 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
     </div>
   </div>
 </div>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
 <script>
 // Inject header date
@@ -1755,8 +1976,22 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
   var SUPABASE_ANON_KEY = 'sb_publishable_Vt7_9R7Ckqlnw6k4oKOvbg_PeXu1Rj5';
   var TABLE_NAME = 'bookings';
 
-  var ADMIN_PASSWORD = '25773388';   // David
-  var YAWAS_PASSWORD = 'yawas2024';  // Yawas（可請 Yawas 自行修改）
+  // ── 管理者登入 ───────────────────────────────────────────────
+  // 正式做法：在 Supabase 執行 supabase-security.sql 之後，系統會「自動」改用
+  // Supabase 帳號（Email＋密碼）登入，下面這組過渡用雜湊就不會再被使用。
+  // 密碼不再以明碼出現在原始碼中；但過渡模式仍只是前端檢查，請儘快完成正式設定。
+  var LEGACY_ADMIN = {
+    salt: 'mongen-booking-v2',
+    iterations: 150000,
+    hashes: {
+      david: '2833e0ddd434364cfaf2011955700ca35ff84d06c53b5b12fde91cddb8df622a',
+      yawas: '6bebc9b87dac8d808eb35c931ae2bb664d73e471c71c3a201a8b5f2600792471'
+    }
+  };
+
+  // 選填：可填入同仁姓名（例如 ['王小明','陳小華']），會出現在姓名欄位的建議清單。
+  // 不填也沒關係，系統會自動用過去的預約紀錄產生建議。
+  var STAFF_NAMES = [];
 
   // ── Department list (editable via admin) ──────────────────────
   var DEFAULT_DEPTS = ['營運長室','職安室','財務部','採購部','人力資源部','行政管理部','行銷部','客服部','商務拓展部','銷售部'];
@@ -1798,6 +2033,7 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
     });
   }
   // ─────────────────────────────────────────────────────────────
+  var DAVID_COLOR = '#A66A2C';
   var YAWAS_COLOR = '#3B6EA5';
   var BOTH_PERSON_COLOR = '#7C5C8C';
   var DAY_START = 8, DAY_END = 17;
@@ -1832,6 +2068,7 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
   var weekActiveDayIndex = 0; // 0=Mon … 6=Sun, mobile week view
   var currentMode = 'david';  // 'david' | 'room'
   var isAdmin = false;
+  var secureMode = false;  // 執行過 supabase-security.sql 後會自動變成 true
   var currentAdmin = null; // 'david' | 'yawas'
   var adminTab = 'pending';
 
@@ -1866,6 +2103,61 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
     var diff = (dow===0)?-6:1-dow; // shift to Monday
     d.setDate(d.getDate()+diff);
     return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  }
+
+  function normName(s){ return String(s==null?'':s).replace(/\s+/g,'').toLowerCase(); }
+  // 顏色一律代表「誰的行程」，地點改用文字顯示（對應行事曆上方的圖例）
+  function eventColor(ev){
+    if(ev.type==='block') return '#2B2420';
+    if(ev.bookingMode==='room') return ROOM_COLOR;
+    return ev.participants==='yawas' ? YAWAS_COLOR : ev.participants==='both' ? BOTH_PERSON_COLOR : DAVID_COLOR;
+  }
+  var toastTimer = null;
+  function showToast(msg){
+    var el = document.getElementById('toast');
+    if(!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.add('hidden'); }, 3400);
+  }
+  function bookingEnd(b){ return new Date(b.date+'T'+String(b.end).slice(0,5)+':00'); }
+
+  // ---------- 加入行事曆（.ics）----------
+  function icsEscape(str){
+    return String(str==null?'':str).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+  }
+  function icsStamp(d){
+    return d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())+'T'+pad(d.getUTCHours())+pad(d.getUTCMinutes())+pad(d.getUTCSeconds())+'Z';
+  }
+  // 台灣固定 UTC+8、沒有日光節約時間
+  function icsUtc(dateStr, timeStr){ return icsStamp(new Date(dateStr+'T'+String(timeStr).slice(0,5)+':00+08:00')); }
+  function downloadIcs(b){
+    var manager = b.participants==='both' ? 'David & Yawas' : b.participants==='yawas' ? 'Yawas' : 'David';
+    var desc = b.bookingMode==='room'
+      ? '申請人：'+b.applicant+(b.department?'（'+b.department+'）':'')+(b.notes?'\n備註：'+b.notes:'')
+      : '出席主管：'+manager+'\n預約人：'+b.applicant+(b.attendees?'\n與會人：'+b.attendees:'');
+    var lines = [
+      'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Mongen Bakery//Booking//ZH-TW','CALSCALE:GREGORIAN','METHOD:PUBLISH',
+      'BEGIN:VEVENT',
+      'UID:'+String(b.id||Date.now())+'@mongen-booking',
+      'DTSTAMP:'+icsStamp(new Date()),
+      'DTSTART:'+icsUtc(b.date, b.start),
+      'DTEND:'+icsUtc(b.date, b.end),
+      'SUMMARY:'+icsEscape(b.subject),
+      'LOCATION:'+icsEscape(b.location),
+      'DESCRIPTION:'+icsEscape(desc),
+      'END:VEVENT','END:VCALENDAR'
+    ];
+    var blob = new Blob([lines.join('\r\n')], {type:'text/calendar;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '會議-'+b.date+'-'+String(b.start).slice(0,5).replace(':','')+'.ics';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 3000);
   }
 
   // ---------- supabase data layer ----------
@@ -1938,18 +2230,37 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
   function updateBookingStatus(id, status){
     return updateBookingFields(id, {status: status});
   }
+  // 安全模式（已啟用資料庫權限）下，沒有權限的修改不會報錯、只會「改到 0 筆」，所以要主動檢查
+  function requireRows(res){
+    if(res.error) throw res.error;
+    if(secureMode && (!res.data || res.data.length === 0)){
+      var e = new Error('no_rows_affected'); e.noRows = true; throw e;
+    }
+    return true;
+  }
   function updateBookingFields(id, fields){
-    return supabaseClient.from(TABLE_NAME).update(fields).eq('id', id).then(function(res){
-      if(res.error) throw res.error;
-      return true;
-    });
+    var q = supabaseClient.from(TABLE_NAME).update(fields).eq('id', id);
+    if(secureMode) q = q.select('id');
+    return q.then(requireRows);
   }
 
   function deleteBookingRow(id){
-    return supabaseClient.from(TABLE_NAME).delete().eq('id', id).then(function(res){
+    var q = supabaseClient.from(TABLE_NAME).delete().eq('id', id);
+    if(secureMode) q = q.select('id');
+    return q.then(requireRows);
+  }
+
+  // 同仁自行取消：安全模式下改走資料庫函式（只能取消「自己姓名、尚未結束」的預約）
+  function cancelOwnBooking(b){
+    if(!secureMode) return deleteBookingRow(b.id);
+    return supabaseClient.rpc('cancel_booking', { p_id: String(b.id), p_applicant: b.applicant }).then(function(res){
       if(res.error) throw res.error;
+      if(res.data !== true){ var e = new Error('cancel_refused'); e.refused = true; throw e; }
       return true;
     });
+  }
+  function adminErrorText(err, fallback){
+    return err && err.noRows ? '操作沒有成功：登入可能已過期，或這筆資料已被別人更動。請重新整理後再試一次。' : fallback;
   }
 
   // ---------- quick book (URL params) ----------
@@ -2123,7 +2434,9 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
     }).then(function(results){
       if(results === null) return;
       try{ localStorage.setItem('mongen_last_name', applicant); }catch(e){}
-      ['roomApplicant','roomSubject','roomAttendeeCount','roomNotes'].forEach(function(id){ document.getElementById(id).value=''; });
+      ['roomSubject','roomAttendeeCount','roomNotes'].forEach(function(id){ document.getElementById(id).value=''; });
+      document.getElementById('lookupNameInput').value = applicant;
+      myName = applicant;
       document.getElementById('roomDepartment').selectedIndex = 0;
       document.getElementById('roomLocation').selectedIndex = 0;
       document.getElementById('roomConflictWarning').classList.add('hidden');
@@ -2558,7 +2871,11 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
         participants: participants, bookingMode: 'david'
       });
       document.getElementById('lookupNameInput').value = applicant;
+      myName = applicant;
       document.getElementById('bookingForm').reset();
+      document.getElementById('applicantInput').value = applicant;
+      document.getElementById('participantsInput').value = 'david';
+      document.querySelectorAll('#participantsRow .participant-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.p==='david'); });
       document.getElementById('dateInput').value = todayStr();
       document.getElementById('startInput').value = '09:00';
       document.getElementById('endInput').value = '10:00';
@@ -2568,7 +2885,7 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
       document.getElementById('davidRecurCheck').checked = false;
       document.getElementById('davidRecurOptions').classList.add('hidden');
       document.querySelectorAll('.dur-chip').forEach(function(c){ c.classList.remove('active'); });
-      var bookedDate = document.getElementById('dateInput').value;
+      var bookedDate = date; // 表單已重設，要用送出時的日期
       return refreshData().then(function(){
         document.getElementById('successModal').classList.remove('hidden');
         if(bookedDate){ currentViewDate = bookedDate; document.getElementById('jumpDate').value = bookedDate; renderCalendar(); }
@@ -2611,99 +2928,213 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
     return '<div class="approval-status">'+chips+'</div>'+hint;
   }
 
+  var myName = '';      // 目前「我的預約」顯示的是誰
+  var pastOpen = false; // 「過去的紀錄」是否展開
+
   function handleLookup(){
     var name = document.getElementById('lookupNameInput').value.trim();
     var box = document.getElementById('lookupResults');
     if(!name){
+      myName = '';
       box.innerHTML = '<div class="empty-list">請輸入姓名後查詢</div>';
       return;
     }
+    myName = name;
+    try{ localStorage.setItem('mongen_last_name', name); }catch(e){}
     box.innerHTML = '<div class="empty-list">查詢中…</div>';
     loadBookings().then(function(fresh){
       bookings = fresh;
-      var mine = fresh.filter(function(b){
-        return b.type!=='block' && b.applicant && b.applicant.trim().toLowerCase()===name.toLowerCase();
-      }).sort(function(a,b){
-        if(a.date !== b.date) return a.date < b.date ? 1 : -1;
-        return timeToMinutes(b.start) - timeToMinutes(a.start);
-      });
-      if(mine.length===0){
-        box.innerHTML = '<div class="empty-list">查無「'+escapeHtml(name)+'」的預約紀錄，請確認姓名是否與送出申請時一致</div>';
-        return;
-      }
-
-      // Build rows
-      box.innerHTML = mine.map(function(b){
-        var note = b.status==='rejected' ? '<div class="rejected-note">已婉拒，如有疑問請洽主管</div>' : '';
-        var isFuture = new Date(b.date+'T'+b.end+':00') > new Date();
-
-        // Bug 2 fix：已通過的個人預約，在開始前也可以自行取消
-        var canCancel = false;
-        var cancelLabel = '取消預約';
-        var cancelStyle = '';
-        if(b.bookingMode === 'david' && b.status === 'pending'){
-          canCancel = true;
-        } else if(b.bookingMode === 'david' && b.status === 'approved' && isFuture){
-          canCancel = true;
-          cancelLabel = '取消已通過的預約';
-          cancelStyle = 'background:#fff2f2;border-color:var(--danger);';
-        } else if(b.bookingMode === 'room' && isFuture){
-          canCancel = true;
-          cancelLabel = '取消會議室';
-        }
-
-        var modeTag = b.bookingMode === 'room'
-          ? '<span style="display:inline-block;padding:2px 8px;border-radius:10px;background:#EAF0EE;color:#3E6E66;font-size:11px;font-weight:700;margin-left:6px;">🏢 會議室</span>'
-          : '';
-        var cancelBtn = canCancel
-          ? '<button class="cancel-booking-btn" style="'+cancelStyle+'" data-cancel-id="'+escapeHtml(b.id)+'" data-cancel-mode="'+escapeHtml(b.bookingMode)+'" data-cancel-status="'+escapeHtml(b.status)+'">'+cancelLabel+'</button>'
-          : '';
-
-        return '<div class="booking-row">' +
-          '<div class="info">' +
-            '<div class="top-line">'+escapeHtml(b.date)+' · '+escapeHtml(b.start)+'–'+escapeHtml(b.end)+' · '+escapeHtml(b.location)+modeTag+'</div>' +
-            '<div class="subject">'+escapeHtml(b.subject)+'</div>' +
-            approvalProgressHtml(b) +
-            note +
-          '</div>' +
-          '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
-            (b.bookingMode==='david' ? '<span class="status-badge '+statusLookupClass(b.status)+'">'+statusLookupLabel(b.status)+'</span>' : '<span class="status-badge approved">已登記</span>') +
-            cancelBtn +
-          '</div>' +
-        '</div>';
-      }).join('');
-
-      // Bug 1 fix：用事件委派取代 {once:true}，直接綁在每個按鈕上
-      box.querySelectorAll('.cancel-booking-btn').forEach(function(btn){
-        btn.addEventListener('click', function(){
-          var mode   = btn.dataset.cancelMode;
-          var status = btn.dataset.cancelStatus;
-          var confirmMsg = mode === 'room'
-            ? '確定要取消這筆會議室預約嗎？取消後該時段將立即釋出。'
-            : status === 'approved'
-              ? '這筆預約已通過，確定要取消嗎？行事曆上的會議也會一併移除。'
-              : '確定要取消這筆預約申請嗎？';
-          if(!confirm(confirmMsg)) return;
-          var id = btn.dataset.cancelId;
-          btn.disabled = true;
-          btn.textContent = '取消中…';
-          deleteBookingRow(id).then(function(){
-            return refreshData();
-          }).then(function(){
-            handleLookup();
-          }).catch(function(err){
-            console.error('取消失敗', err);
-            alert('取消失敗，請確認網路連線後再試一次');
-            btn.disabled = false;
-            btn.textContent = cancelLabel;
-          });
-        });
-      });
-
+      renderMyBookings(false);
     }).catch(function(err){
       console.error('查詢失敗', err);
       box.innerHTML = '<div class="empty-list">查詢失敗，請確認網路連線後再試一次</div>';
     });
+  }
+
+  function myBookingRow(b, isFuture){
+    var note = b.status==='rejected' ? '<div class="rejected-note">已婉拒，如有疑問請洽主管</div>' : '';
+
+    // 已通過的個人預約，在結束前也可以自行取消
+    var canCancel = false;
+    var cancelLabel = '取消預約';
+    var cancelStyle = '';
+    if(b.bookingMode === 'david' && b.status === 'pending'){
+      canCancel = true;
+    } else if(b.bookingMode === 'david' && b.status === 'approved' && isFuture){
+      canCancel = true;
+      cancelLabel = '取消已通過的預約';
+      cancelStyle = 'background:#fff2f2;border-color:var(--err);';
+    } else if(b.bookingMode === 'room' && isFuture){
+      canCancel = true;
+      cancelLabel = '取消會議室';
+    }
+
+    var modeTag = b.bookingMode === 'room'
+      ? '<span style="display:inline-block;padding:2px 8px;border-radius:10px;background:#EAF0EE;color:#3E6E66;font-size:11px;font-weight:700;margin-left:6px;">🏢 會議室</span>'
+      : '';
+    var icsBtn = (isFuture && b.status === 'approved')
+      ? '<button type="button" class="ics-btn" data-ics-id="'+escapeHtml(b.id)+'">加入行事曆</button>'
+      : '';
+    var cancelBtn = canCancel
+      ? '<button type="button" class="cancel-booking-btn" style="'+cancelStyle+'" data-cancel-id="'+escapeHtml(b.id)+'" data-cancel-label="'+cancelLabel+'">'+cancelLabel+'</button>'
+      : '';
+
+    return '<div class="booking-row">' +
+      '<div class="info">' +
+        '<div class="top-line">'+escapeHtml(b.date)+' · '+escapeHtml(b.start)+'–'+escapeHtml(b.end)+' · '+escapeHtml(b.location)+modeTag+'</div>' +
+        '<div class="subject">'+escapeHtml(b.subject)+'</div>' +
+        approvalProgressHtml(b) +
+        note +
+      '</div>' +
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
+        (b.bookingMode==='david' ? '<span class="status-badge '+statusLookupClass(b.status)+'">'+statusLookupLabel(b.status)+'</span>' : '<span class="status-badge approved">已登記</span>') +
+        icsBtn + cancelBtn +
+      '</div>' +
+    '</div>';
+  }
+
+  // silent=true：頁面自動帶出時，查不到就保持空白，不顯示「查無資料」
+  function renderMyBookings(silent){
+    var box = document.getElementById('lookupResults');
+    if(!box || !myName) return;
+    var key = normName(myName);
+    var mine = bookings.filter(function(b){ return b.type!=='block' && b.applicant && normName(b.applicant)===key; });
+
+    if(mine.length===0){
+      if(silent){ box.innerHTML = ''; return; }
+      // 找不到完全相符的姓名時，提示可能的寫法（例如「夢婷」與「陳夢婷」）
+      var seenNames = {}, suggestions = [];
+      bookings.forEach(function(b){
+        if(b.type==='block' || !b.applicant) return;
+        var n = normName(b.applicant);
+        if(!n || seenNames[n] || n===key) return;
+        if(n.indexOf(key)>-1 || key.indexOf(n)>-1){ seenNames[n] = 1; suggestions.push(b.applicant.trim()); }
+      });
+      box.innerHTML = '<div class="empty-list">查無「'+escapeHtml(myName)+'」的預約紀錄' +
+        (suggestions.length
+          ? '<div class="name-suggest-row">您是不是要找：'+suggestions.slice(0,6).map(function(n){
+              return '<button type="button" class="name-suggest" data-name="'+escapeHtml(n)+'">'+escapeHtml(n)+'</button>';
+            }).join('')+'</div>'
+          : '，請確認姓名是否與送出申請時一致') +
+        '</div>';
+      return;
+    }
+
+    var now = new Date();
+    function byTimeAsc(a,b){
+      if(a.date !== b.date) return a.date < b.date ? -1 : 1;
+      return timeToMinutes(a.start) - timeToMinutes(b.start);
+    }
+    var upcoming = mine.filter(function(b){ return bookingEnd(b) > now; }).sort(byTimeAsc);
+    var past = mine.filter(function(b){ return !(bookingEnd(b) > now); }).sort(function(a,b){ return byTimeAsc(b,a); });
+
+    box.innerHTML =
+      (upcoming.length
+        ? upcoming.map(function(b){ return myBookingRow(b, true); }).join('')
+        : '<div class="empty-list my-empty">目前沒有即將到來的預約</div>') +
+      (past.length
+        ? '<details class="past-bookings"'+(pastOpen?' open':'')+'><summary>過去的紀錄（'+past.length+'）</summary>'+
+          past.map(function(b){ return myBookingRow(b, false); }).join('')+'</details>'
+        : '');
+    var det = box.querySelector('.past-bookings');
+    if(det) det.addEventListener('toggle', function(){ pastOpen = det.open; });
+  }
+
+  function handleMyBookingsClick(e){
+    var sug = e.target.closest('.name-suggest');
+    if(sug){
+      document.getElementById('lookupNameInput').value = sug.dataset.name;
+      handleLookup();
+      return;
+    }
+    var ics = e.target.closest('.ics-btn');
+    if(ics){
+      var bi = bookings.find(function(x){ return String(x.id) === ics.dataset.icsId; });
+      if(bi) downloadIcs(bi);
+      return;
+    }
+    var btn = e.target.closest('.cancel-booking-btn');
+    if(!btn) return;
+    var b = bookings.find(function(x){ return String(x.id) === btn.dataset.cancelId; });
+    if(!b) return;
+    var confirmMsg = b.bookingMode === 'room'
+      ? '確定要取消這筆會議室預約嗎？取消後該時段將立即釋出。'
+      : b.status === 'approved'
+        ? '這筆預約已通過，確定要取消嗎？行事曆上的會議也會一併移除。'
+        : '確定要取消這筆預約申請嗎？';
+    if(!confirm(confirmMsg)) return;
+    btn.disabled = true;
+    btn.textContent = '取消中…';
+    cancelOwnBooking(b).then(function(){
+      showToast('已取消預約');
+      return refreshData();
+    }).catch(function(err){
+      console.error('取消失敗', err);
+      alert(err && err.refused
+        ? '取消沒有成功：這筆預約可能已經結束或已被取消。請重新整理後再確認。'
+        : '取消失敗，請確認網路連線後再試一次');
+      btn.disabled = false;
+      btn.textContent = btn.dataset.cancelLabel;
+    });
+  }
+
+  // ---------- 審核結果提醒（同一台裝置）----------
+  // 記住上次看到的狀態；下次開啟時若「待審核」變成已通過／已婉拒，就在頁面最上方提醒
+  var pendingNotices = [];
+  function checkStatusChanges(){
+    var saved = '';
+    try{ saved = localStorage.getItem('mongen_last_name') || ''; }catch(e){ return; }
+    if(!saved) return;
+    var key = normName(saved), seen = {};
+    try{ seen = JSON.parse(localStorage.getItem('mongen_seen_status') || '{}') || {}; }catch(e){ seen = {}; }
+    var next = {};
+    bookings.forEach(function(b){
+      if(b.type==='block' || b.bookingMode!=='david' || !b.applicant || normName(b.applicant)!==key) return;
+      next[b.id] = b.status;
+      if(seen[b.id]==='pending' && b.status!=='pending'){
+        pendingNotices = pendingNotices.filter(function(n){ return n.id !== b.id; });
+        pendingNotices.push(b);
+      }
+    });
+    try{ localStorage.setItem('mongen_seen_status', JSON.stringify(next)); }catch(e){}
+    renderStatusNotice();
+  }
+  function renderStatusNotice(){
+    var el = document.getElementById('statusNotice');
+    if(!el) return;
+    if(!pendingNotices.length){ el.classList.add('hidden'); el.innerHTML = ''; return; }
+    el.innerHTML = '<div class="sn-title">🔔 您的預約有審核結果</div>' +
+      pendingNotices.map(function(b){
+        return '<div class="sn-item">'+escapeHtml(b.date)+' '+escapeHtml(b.start)+'–'+escapeHtml(b.end)+'《'+escapeHtml(b.subject)+'》　' +
+          (b.status==='approved' ? '<b class="ok">✓ 已通過</b>' : '<b class="no">✗ 已婉拒</b>')+'</div>';
+      }).join('') +
+      '<div class="sn-actions"><button type="button" class="sn-btn primary" id="snViewBtn">查看我的預約</button>' +
+      '<button type="button" class="sn-btn" id="snDismissBtn">知道了</button></div>';
+    el.classList.remove('hidden');
+    document.getElementById('snDismissBtn').addEventListener('click', function(){ pendingNotices = []; renderStatusNotice(); });
+    document.getElementById('snViewBtn').addEventListener('click', function(){
+      pendingNotices = []; renderStatusNotice();
+      document.getElementById('mySection').scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  }
+
+  // ---------- 姓名建議清單 ----------
+  var nameListSig = '';
+  function updateNameList(){
+    var dl = document.getElementById('nameList');
+    if(!dl) return;
+    var seenNames = {}, names = [];
+    STAFF_NAMES.concat(bookings.filter(function(b){ return b.type!=='block'; }).map(function(b){ return b.applicant; })).forEach(function(n){
+      n = String(n==null?'':n).trim();
+      var k = normName(n);
+      if(!k || seenNames[k]) return;
+      seenNames[k] = 1; names.push(n);
+    });
+    names.sort(function(a,b){ return a.localeCompare(b, 'zh-Hant'); });
+    var sig = names.join('|');
+    if(sig === nameListSig) return;
+    nameListSig = sig;
+    dl.innerHTML = names.map(function(n){ return '<option value="'+escapeHtml(n)+'"></option>'; }).join('');
   }
 
   function setCalendarView(view){
@@ -2717,17 +3148,20 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
   }
 
   // ---------- event popup ----------
+  var popupHideTimer = null;
   function hideEventPopup(){
     var popup = document.getElementById('eventPopup');
+    if(popup.classList.contains('hidden')) return;
     popup.classList.remove('visible');
     document.getElementById('eventPopupOverlay').classList.add('hidden');
-    setTimeout(function(){ popup.classList.add('hidden'); }, 320);
+    clearTimeout(popupHideTimer);
+    popupHideTimer = setTimeout(function(){ popup.classList.add('hidden'); }, 320);
   }
 
   function showEventPopup(ev, clickX, clickY){
+    clearTimeout(popupHideTimer); // 避免上一個彈窗的關閉計時器把新開的彈窗關掉
     var header = document.getElementById('eventPopupHeader');
-    var color = ev.type==='block' ? '#2B2420' : ev.bookingMode==='room' ? ROOM_COLOR : locationInfo(ev.location).color;
-    header.style.background = color;
+    header.style.background = eventColor(ev);
 
     document.getElementById('epTime').textContent = ev.date + '　' + ev.start + ' – ' + ev.end;
     document.getElementById('epSubject').textContent = (ev.type==='block'?'🚫 ':ev.bookingMode==='room'?'🏢 ':'') + ev.subject;
@@ -2754,12 +3188,22 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
       return '<div class="ep-row"><div class="ep-icon">'+r.icon+'</div><div class="ep-content"><div class="ep-label">'+escapeHtml(r.label)+'</div><div class="ep-val">'+escapeHtml(r.val)+'</div></div></div>';
     }).join('');
 
+    // 加入行事曆（.ics）
+    var epActions = document.getElementById('epActions');
+    if(ev.type !== 'block' && ev.status === 'approved'){
+      epActions.classList.remove('hidden');
+      document.getElementById('epIcsBtn').onclick = function(){ downloadIcs(ev); };
+    } else {
+      epActions.classList.add('hidden');
+    }
+
     // Admin delete button
     var epAdmin = document.getElementById('epAdminActions');
     var epDelBtn = document.getElementById('epDeleteBtn');
     if(isAdmin && ev.id && ev.type !== 'block'){
       epAdmin.classList.remove('hidden');
       epDelBtn.textContent = '刪除此預約';
+      epDelBtn.disabled = false;
       epDelBtn.classList.remove('confirming');
       epDelBtn.onclick = function(){
         if(!epDelBtn.classList.contains('confirming')){
@@ -2771,7 +3215,7 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
           deleteBookingRow(ev.id).then(function(){
             hideEventPopup();
             return refreshData();
-          }).catch(function(){ alert('刪除失敗，請重試'); epDelBtn.disabled = false; epDelBtn.textContent = '刪除此預約'; });
+          }).catch(function(err){ alert(adminErrorText(err, '刪除失敗，請重試')); epDelBtn.disabled = false; epDelBtn.textContent = '刪除此預約'; });
         }
       };
     } else {
@@ -2789,7 +3233,7 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
     } else {
       // Desktop: position near click point using fixed dimensions (avoids layout-measurement timing issues)
       var pw = 296; // matches CSS width
-      var ph = 300; // conservative height estimate
+      var ph = 350; // conservative height estimate
       var vw = window.innerWidth, vh = window.innerHeight;
       var left = clickX + 14;
       var top  = clickY - 40;
@@ -2816,7 +3260,8 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
       var count = bookings.filter(function(b){ return b.status==='approved' && b.date===dateStr; }).length;
       var chip = document.createElement('button');
       chip.type = 'button';
-      chip.className = 'day-chip' + (dateStr===currentViewDate ? ' active' : '');
+      var isWeekend = d.getDay()===0 || d.getDay()===6;
+      chip.className = 'day-chip' + (dateStr===currentViewDate ? ' active' : '') + (isWeekend ? ' weekend' : '') + (count ? ' has-events' : '');
       chip.innerHTML = '<div class="dow">週'+week[d.getDay()]+'</div><div class="dom">'+(d.getMonth()+1)+'/'+d.getDate()+'</div>' + (count ? '<div class="dot"></div>' : '');
       (function(ds){
         chip.addEventListener('click', function(){
@@ -2865,6 +3310,15 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
       head.className = 'week-col-head' + (dateStr===today?' today':'');
       head.innerHTML = '<div class="wch-dow">'+week[i]+'</div>' +
         '<div class="wch-date">'+(function(d){ return (d.getMonth()+1)+'/'+d.getDate(); })(new Date(dateStr+'T00:00:00'))+'</div>';
+      head.title = '切換到這一天的日檢視';
+      (function(ds){
+        head.addEventListener('click', function(){
+          currentViewDate = ds;
+          document.getElementById('jumpDate').value = ds;
+          renderDayStrip();
+          setCalendarView('day');
+        });
+      })(dateStr);
       col.appendChild(head);
 
       var evBox = document.createElement('div');
@@ -2878,12 +3332,7 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
         dayEvents.forEach(function(ev){
           var chip = document.createElement('div');
           chip.className = 'week-chip' + (ev.type==='block' ? ' block-chip' : '');
-          chip.style.background = ev.type!=='block'
-            ? (ev.bookingMode==='room' ? ROOM_COLOR
-              : ev.participants==='yawas' ? YAWAS_COLOR
-              : ev.participants==='both'  ? BOTH_PERSON_COLOR
-              : locationInfo(ev.location).color)
-            : undefined;
+          if(ev.type!=='block') chip.style.background = eventColor(ev);
           chip.title = ev.start+'–'+ev.end+' '+ev.subject+(ev.type!=='block'?' / '+ev.location+(ev.bookingMode==='room'?' / '+ev.department:' / '+ev.applicant):'');
           chip.innerHTML = '<div class="wct">'+escapeHtml(ev.start)+'–'+escapeHtml(ev.end)+'</div>' +
             '<div class="wcs">'+(ev.type==='block'?'🚫 ':ev.bookingMode==='room'?'🏢 ':'')+escapeHtml(ev.subject)+'</div>';
@@ -2904,12 +3353,30 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
     }
   }
 
+  // 「全部」：左 60% 主管行程、右 40% 會議室預約（固定兩欄，欄位上方有標題）；
+  // 篩選單一主管時只顯示一欄
+  function dayTracks(){
+    return calendarFilter === 'all'
+      ? { split: true,  personalWidth: 60,  roomOffset: 60, roomWidth: 40 }
+      : { split: false, personalWidth: 100, roomOffset: 0,  roomWidth: 0 };
+  }
+
+  var slotGhost = null;
+
   function renderDayView(){
     document.getElementById('timelineDateLabel').textContent = formatDisplayDate(currentViewDate);
     var hoursCol = document.getElementById('timelineHours');
     var grid = document.getElementById('timelineGrid');
-    hoursCol.innerHTML = '';
+    var head = document.getElementById('trackHead');
+    var tracks = dayTracks();
+    hoursCol.innerHTML = '<div class="hours-head"></div>';
     grid.innerHTML = '';
+    slotGhost = null;
+
+    head.innerHTML = tracks.split
+      ? '<div class="th-cell" style="width:'+tracks.personalWidth+'%"><span class="th-dot" style="background:'+DAVID_COLOR+'"></span>主管行程</div>' +
+        '<div class="th-cell" style="width:'+tracks.roomWidth+'%"><span class="th-dot" style="background:'+ROOM_COLOR+'"></span>會議室預約</div>'
+      : '<div class="th-cell" style="width:100%"><span class="th-dot" style="background:'+(calendarFilter==='yawas'?YAWAS_COLOR:DAVID_COLOR)+'"></span>'+(calendarFilter==='yawas'?'Yawas':'David')+' 的行程</div>';
 
     for(var h=DAY_START; h<=DAY_END; h++){
       var hr = document.createElement('div');
@@ -2930,7 +3397,9 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
     if(allDayEvents.length===0){
       var empty = document.createElement('div');
       empty.className = 'timeline-empty-overlay';
-      empty.textContent = '這天目前沒有已核准的會議';
+      empty.textContent = currentViewDate >= todayStr()
+        ? '這天目前沒有已核准的會議，點任一時段即可預約'
+        : '這天沒有已核准的會議';
       grid.appendChild(empty);
     }
 
@@ -2978,18 +3447,9 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
     var personalCols = packLanes(personalEvents);
     var roomCols     = packLanes(roomEventsDay);
 
-    // Left track: 60% for personal, Right track: 40% for rooms
-    // If only one type exists, it takes the full width
-    var hasPersonal = personalEvents.length > 0;
-    var hasRoom     = roomEventsDay.length > 0;
-    var personalWidth = (hasPersonal && hasRoom) ? 60 : 100;
-    var roomWidth     = (hasPersonal && hasRoom) ? 40 : 100;
-    var roomOffset    = (hasPersonal && hasRoom) ? 60 : 0;
-
-    // Add a subtle divider if both tracks are active
-    if(hasPersonal && hasRoom){
+    if(tracks.split){
       var divider = document.createElement('div');
-      divider.style.cssText = 'position:absolute;top:0;bottom:0;left:'+roomOffset+'%;width:1px;background:var(--border);z-index:1;';
+      divider.style.cssText = 'position:absolute;top:0;bottom:0;left:'+tracks.roomOffset+'%;width:1px;background:var(--border);z-index:1;pointer-events:none;';
       grid.appendChild(divider);
     }
 
@@ -3008,10 +3468,7 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
         block.style.height = height + 'px';
         block.style.left   = 'calc(' + leftPct + '% + 4px)';
         block.style.width  = 'calc(' + colWidthPct + '% - 8px)';
-        block.style.background = ev.bookingMode==='room' ? ROOM_COLOR
-          : ev.participants==='yawas' ? YAWAS_COLOR
-          : ev.participants==='both'  ? BOTH_PERSON_COLOR
-          : locationInfo(ev.location).color;
+        block.style.background = eventColor(ev);
         block.style.zIndex = '3';
         block.title = ev.start+'–'+ev.end+' '+ev.subject+'／'+ev.location+'／'+(ev.bookingMode==='room'?ev.applicant+' ('+ev.department+')':ev.applicant);
         var prefix = ev.bookingMode==='room' ? '🏢 ' : '';
@@ -3032,10 +3489,98 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
       });
     }
 
-    renderTrack(personalEvents, personalCols, 0,           personalWidth);
-    renderTrack(roomEventsDay,  roomCols,     roomOffset,  roomWidth);
+    renderTrack(personalEvents, personalCols, 0, tracks.personalWidth);
+    if(tracks.split) renderTrack(roomEventsDay, roomCols, tracks.roomOffset, tracks.roomWidth);
 
     renderNowLine(grid);
+  }
+
+  // ---------- 點行事曆空白時段 → 帶入預約表單 ----------
+  // 回傳點擊位置對應的 { mode, startMin, leftPct, widthPct }；點在既有會議上則回傳 null
+  function slotFromPointer(e){
+    if(e.target.closest && e.target.closest('.event-block')) return null;
+    var grid = document.getElementById('timelineGrid');
+    var rect = grid.getBoundingClientRect();
+    if(!rect.width) return null;
+    var y = e.clientY - rect.top, xFrac = (e.clientX - rect.left) / rect.width;
+    var startMin = DAY_START*60 + Math.floor(Math.max(0, y) / (HOUR_HEIGHT/2)) * 30;
+    startMin = Math.min(startMin, DAY_END*60 - 30);
+    var tracks = dayTracks();
+    var isRoom = tracks.split && xFrac >= tracks.roomOffset/100;
+    return {
+      mode: isRoom ? 'room' : 'david',
+      startMin: startMin,
+      leftPct: isRoom ? tracks.roomOffset : 0,
+      widthPct: isRoom ? tracks.roomWidth : tracks.personalWidth
+    };
+  }
+
+  function handleGridHover(e){
+    var grid = document.getElementById('timelineGrid');
+    var slot = currentViewDate >= todayStr() ? slotFromPointer(e) : null;
+    if(!slot){ if(slotGhost) slotGhost.style.display = 'none'; return; }
+    if(!slotGhost || !slotGhost.isConnected){
+      slotGhost = document.createElement('div');
+      grid.appendChild(slotGhost);
+    }
+    slotGhost.className = 'slot-ghost' + (slot.mode==='room' ? ' room' : '');
+    slotGhost.style.display = 'flex';
+    slotGhost.style.top = ((slot.startMin - DAY_START*60)/60 * HOUR_HEIGHT) + 'px';
+    slotGhost.style.left = 'calc(' + slot.leftPct + '% + 4px)';
+    slotGhost.style.width = 'calc(' + slot.widthPct + '% - 8px)';
+    slotGhost.textContent = '＋ ' + minutesToTime(slot.startMin) + (slot.mode==='room' ? ' 預約會議室' : ' 約主管');
+  }
+
+  function handleGridClick(e){
+    var slot = slotFromPointer(e);
+    if(!slot) return;
+    var person = calendarFilter==='yawas' ? 'yawas' : calendarFilter==='david' ? 'david' : null;
+    prefillBooking(slot.mode, currentViewDate, slot.startMin, person);
+  }
+
+  function selectParticipant(p){
+    document.getElementById('participantsInput').value = p;
+    document.querySelectorAll('#participantsRow .participant-btn').forEach(function(b){
+      b.classList.toggle('active', b.dataset.p === p);
+    });
+  }
+
+  function prefillBooking(mode, date, startMin, person){
+    if(date < todayStr()){ showToast('這一天已經過了，請選擇今天或之後的日期'); return; }
+    var start = minutesToTime(startMin);
+    var end = minutesToTime(Math.min(startMin + 60, DAY_END*60));
+    setCurrentMode(mode);
+    var firstFieldId;
+    if(mode === 'room'){
+      document.getElementById('roomDate').value = date;
+      document.getElementById('roomStart').value = start;
+      document.getElementById('roomEnd').value = end;
+      document.querySelectorAll('.room-dur-chip').forEach(function(c){ c.classList.remove('active'); });
+      renderSlotSuggestions(date, document.getElementById('roomLocation').value, 'room');
+      checkRoomConflict();
+      updateRecurPreview('room');
+      firstFieldId = document.getElementById('roomApplicant').value ? 'roomLocation' : 'roomApplicant';
+    } else {
+      if(person) selectParticipant(person);
+      document.getElementById('dateInput').value = date;
+      document.getElementById('startInput').value = start;
+      document.getElementById('endInput').value = end;
+      document.querySelectorAll('.dur-chip:not(.room-dur-chip)').forEach(function(c){ c.classList.remove('active'); });
+      renderSlotSuggestions(date, document.getElementById('locationSelect').value, 'david', document.getElementById('participantsInput').value);
+      checkConflict();
+      updateRecurPreview('david');
+      firstFieldId = document.getElementById('applicantInput').value ? 'locationSelect' : 'applicantInput';
+    }
+    var card = document.getElementById(mode==='room' ? 'roomFormCard' : 'davidFormCard');
+    card.classList.remove('flash');
+    void card.offsetWidth; // 重新觸發動畫
+    card.classList.add('flash');
+    var sideBySide = window.matchMedia && window.matchMedia('(min-width: 1180px)').matches;
+    document.getElementById('bookSection').scrollIntoView({behavior:'smooth', block: sideBySide ? 'nearest' : 'start'});
+    var d = new Date(date+'T00:00:00');
+    showToast('已帶入 '+(d.getMonth()+1)+'/'+d.getDate()+' '+start+'–'+end+'，請完成其餘欄位');
+    var first = document.getElementById(firstFieldId);
+    if(first && sideBySide){ try{ first.focus({preventScroll:true}); }catch(err){} }
   }
 
   function renderNowLine(grid){
@@ -3052,29 +3597,111 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
   }
 
   // ---------- admin ----------
+  // 偵測資料庫是否已啟用安全設定（supabase-security.sql）。
+  // 已啟用 → 用 Supabase 帳號登入，權限由資料庫把關；未啟用 → 沿用過渡用密碼。
+  function detectSecureMode(){
+    if(!supabaseReady) return Promise.resolve(false);
+    return supabaseClient.rpc('booking_secure_mode').then(function(res){
+      secureMode = !res.error && res.data === true;
+      return secureMode;
+    }).catch(function(){ secureMode = false; return false; });
+  }
+  function fetchAdminRole(){
+    return supabaseClient.rpc('booking_admin_role').then(function(res){
+      return (!res.error && (res.data==='david' || res.data==='yawas')) ? res.data : null;
+    });
+  }
+  // 安全模式下登入狀態會保留在瀏覽器，重新開啟頁面不用再登入一次
+  function restoreAdminSession(){
+    if(!secureMode || !supabaseClient.auth) return Promise.resolve();
+    return supabaseClient.auth.getSession().then(function(r){
+      if(!r || !r.data || !r.data.session) return;
+      return fetchAdminRole().then(function(role){
+        if(role){ currentAdmin = role; isAdmin = true; updateAdminLink(); }
+      });
+    }).catch(function(){});
+  }
+  function updateAdminLink(){
+    var t = document.getElementById('adminLinkText');
+    if(t) t.textContent = isAdmin ? '管理後台（'+(currentAdmin==='yawas'?'Yawas':'David')+'）' : '管理者登入';
+  }
+  function hexFromBuffer(buf){
+    return Array.prototype.map.call(new Uint8Array(buf), function(x){ return ('0'+x.toString(16)).slice(-2); }).join('');
+  }
+  // 過渡模式：比對密碼雜湊（PBKDF2），回傳 'david' | 'yawas' | null
+  function legacyRoleFor(password){
+    if(!(window.crypto && window.crypto.subtle && window.TextEncoder)) return Promise.reject(new Error('no_crypto'));
+    var enc = new TextEncoder();
+    return window.crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']).then(function(key){
+      return window.crypto.subtle.deriveBits(
+        { name:'PBKDF2', salt: enc.encode(LEGACY_ADMIN.salt), iterations: LEGACY_ADMIN.iterations, hash:'SHA-256' }, key, 256);
+    }).then(function(bits){
+      var hex = hexFromBuffer(bits);
+      if(hex === LEGACY_ADMIN.hashes.david) return 'david';
+      if(hex === LEGACY_ADMIN.hashes.yawas) return 'yawas';
+      return null;
+    });
+  }
+
   function openAdminPasswordModal(){
     document.getElementById('adminPasswordModal').classList.remove('hidden');
+    var emailInput = document.getElementById('adminEmailInput');
     var input = document.getElementById('adminPasswordInput');
+    emailInput.classList.toggle('hidden', !secureMode);
+    document.getElementById('adminLoginDesc').textContent = secureMode
+      ? '請輸入管理者 Email 與密碼'
+      : '請輸入管理密碼以進入審核後台';
     input.value = '';
     document.getElementById('adminPasswordError').classList.add('hidden');
-    input.focus();
+    document.getElementById('submitAdminPasswordBtn').disabled = false;
+    (secureMode && !emailInput.value ? emailInput : input).focus();
   }
   function closeAdminPasswordModal(){
     document.getElementById('adminPasswordModal').classList.add('hidden');
   }
   function checkAdminPassword(){
+    var btn = document.getElementById('submitAdminPasswordBtn');
+    var errEl = document.getElementById('adminPasswordError');
     var val = document.getElementById('adminPasswordInput').value;
-    if(val === ADMIN_PASSWORD){
+    if(btn.disabled) return;
+    function fail(msg){ errEl.textContent = msg; errEl.classList.remove('hidden'); btn.disabled = false; }
+    function succeed(role){
+      btn.disabled = false;
+      currentAdmin = role; isAdmin = true;
       closeAdminPasswordModal();
-      currentAdmin = 'david'; isAdmin = true;
+      updateAdminLink();
       showAdminPanel();
-    } else if(val === YAWAS_PASSWORD){
-      closeAdminPasswordModal();
-      currentAdmin = 'yawas'; isAdmin = true;
-      showAdminPanel();
-    } else {
-      document.getElementById('adminPasswordError').classList.remove('hidden');
     }
+    errEl.classList.add('hidden');
+    btn.disabled = true;
+
+    if(secureMode){
+      var email = document.getElementById('adminEmailInput').value.trim();
+      if(!email || !val){ fail('請輸入 Email 與密碼'); return; }
+      supabaseClient.auth.signInWithPassword({ email: email, password: val }).then(function(r){
+        if(r.error){ fail('Email 或密碼錯誤，請再試一次'); return; }
+        return fetchAdminRole().then(function(role){
+          if(!role){
+            supabaseClient.auth.signOut();
+            fail('這個帳號沒有管理權限');
+            return;
+          }
+          succeed(role);
+        });
+      }).catch(function(err){
+        console.error('登入失敗', err);
+        fail('登入失敗，請確認網路連線後再試一次');
+      });
+      return;
+    }
+
+    if(!val){ fail('請輸入密碼'); return; }
+    legacyRoleFor(val).then(function(role){
+      if(role) succeed(role); else fail('密碼錯誤，請再試一次');
+    }).catch(function(err){
+      console.error('密碼驗證失敗', err);
+      fail('這個瀏覽器無法驗證密碼，請改用最新版 Chrome、Edge 或 Safari');
+    });
   }
   function showAdminPanel(){
     document.getElementById('mainView').classList.add('hidden');
@@ -3089,11 +3716,24 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
     adminTab = 'pending';
     renderAdminTabs();
     renderAdminList();
+    window.scrollTo(0, 0);
   }
+  // 返回預約頁面：保留管理者身分（在行事曆點會議可以直接刪除），要離開請按「登出」
   function hideAdminPanel(){
-    isAdmin = false; currentAdmin = null;
     document.getElementById('adminPanel').classList.add('hidden');
     document.getElementById('mainView').classList.remove('hidden');
+    renderTimeline();
+  }
+  function logoutAdmin(){
+    isAdmin = false; currentAdmin = null;
+    if(secureMode && supabaseClient && supabaseClient.auth){
+      supabaseClient.auth.signOut().then(function(){}, function(){});
+    }
+    updateAdminLink();
+    document.getElementById('adminPanel').classList.add('hidden');
+    document.getElementById('mainView').classList.remove('hidden');
+    renderTimeline();
+    showToast('已登出管理者');
   }
   function renderAdminTabs(){
     document.querySelectorAll('.tab-btn').forEach(function(btn){
@@ -3273,7 +3913,7 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
       }
       return updateBookingFields(id, fields);
     }).then(function(){ return refreshData(); })
-    .catch(function(err){ console.error('審核失敗', err); alert('審核失敗，請確認網路連線後再試一次'); });
+    .catch(function(err){ console.error('審核失敗', err); alert(adminErrorText(err, '審核失敗，請確認網路連線後再試一次')); });
   }
 
   function handleAdminListClick(e){
@@ -3291,7 +3931,7 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
     if(action === 'delete'){
       if(btn.classList.contains('confirm')){
         deleteBookingRow(id).then(function(){ return refreshData(); })
-        .catch(function(err){ console.error('刪除失敗', err); alert('刪除失敗，請確認網路連線後再試一次'); });
+        .catch(function(err){ console.error('刪除失敗', err); alert(adminErrorText(err, '刪除失敗，請確認網路連線後再試一次')); });
       } else {
         btn.classList.add('confirm'); btn.textContent = '確定刪除？';
         setTimeout(function(){ if(btn.isConnected){ btn.classList.remove('confirm'); btn.textContent = '刪除'; } }, 3000);
@@ -3304,7 +3944,7 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
       if(currentAdmin==='yawas') fields.approver_yawas = null;
       else fields.approver_david = null;
       updateBookingFields(id, fields).then(function(){ return refreshData(); })
-      .catch(function(err){ console.error('更新失敗', err); alert('更新失敗，請確認網路連線後再試一次'); });
+      .catch(function(err){ console.error('更新失敗', err); alert(adminErrorText(err, '更新失敗，請確認網路連線後再試一次')); });
     }
   }
 
@@ -3541,31 +4181,31 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
       grid.appendChild(card);
     });
 
-    // Peak hours: count bookings per hour slot across all 4 rooms this week
-    var hourCounts = {};
-    for(var h=DAY_START;h<DAY_END;h++) hourCounts[h]=0;
-    bookings.forEach(function(b){
-      if(b.status!=='approved'||b.type==='block') return;
-      if(weekDays.indexOf(b.date)===-1) return;
-      if(ROOMS.indexOf(b.location)===-1) return;
-      var s=timeToMinutes(b.start), e=timeToMinutes(b.end);
-      for(var h=DAY_START;h<DAY_END;h++){
-        if(s < (h+1)*60 && e > h*60) hourCounts[h]++;
+    // 熱度圖：週一到週五 × 每小時，數字＝該時段使用中的會議室數
+    var heatEl = document.getElementById('usageHeat');
+    if(!heatEl) return;
+    var dayNames = ['週一','週二','週三','週四','週五'];
+    var today = todayStr();
+    heatEl.style.gridTemplateColumns = '44px repeat(' + (DAY_END-DAY_START) + ', minmax(0, 1fr))';
+    var html = '<div class="heat-corner"></div>';
+    for(var hh=DAY_START; hh<DAY_END; hh++) html += '<div class="heat-hour">'+pad(hh)+'</div>';
+    weekDays.forEach(function(ds, di){
+      html += '<div class="heat-day'+(ds===today?' today':'')+'">'+dayNames[di]+'</div>';
+      for(var h2=DAY_START; h2<DAY_END; h2++){
+        var used = {};
+        bookings.forEach(function(b){
+          if(b.status!=='approved' || b.type==='block' || b.date!==ds) return;
+          if(ROOMS.indexOf(b.location)===-1) return;
+          if(timeToMinutes(b.start) < (h2+1)*60 && timeToMinutes(b.end) > h2*60) used[b.location] = 1;
+        });
+        var n = Object.keys(used).length;
+        var alpha = n ? (0.16 + 0.84*(n/ROOMS.length)) : 0;
+        html += '<div class="heat-cell'+(n >= ROOMS.length/2 ? ' dark' : '')+'"'+
+          (n ? ' style="background:rgba(139,96,0,'+alpha.toFixed(2)+');border-color:transparent;"' : '')+
+          ' title="'+dayNames[di]+' '+pad(h2)+':00–'+pad(h2+1)+':00　使用中 '+n+' / '+ROOMS.length+' 間">'+(n||'')+'</div>';
       }
     });
-    var maxCount = Math.max.apply(null, Object.values ? Object.values(hourCounts) : Object.keys(hourCounts).map(function(k){ return hourCounts[k]; }));
-    var peakEl = document.getElementById('peakChips');
-    if(!peakEl) return;
-    if(maxCount === 0){
-      peakEl.innerHTML = '<span class="peak-chip">本週尚無預約</span>';
-      return;
-    }
-    peakEl.innerHTML = Object.keys(hourCounts).sort(function(a,b){return a-b;}).map(function(h){
-      var cnt = hourCounts[h];
-      var isPeak = cnt === maxCount && cnt > 0;
-      var label = pad(parseInt(h))+':00–'+pad(parseInt(h)+1)+':00';
-      return '<span class="peak-chip'+(isPeak?' peak-high':'')+'">'+label+(cnt>0?' ('+cnt+')':'')+'</span>';
-    }).filter(function(s){ return s.indexOf('(0)') === -1 && s.indexOf('()') === -1; }).join('');
+    heatEl.innerHTML = html;
   }
 
   // ---------- refresh ----------
@@ -3575,6 +4215,9 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
       renderDayStrip();
       renderTimeline();
       renderUsageDashboard();
+      updateNameList();
+      renderMyBookings(true);
+      checkStatusChanges();
       if(isAdmin) renderAdminList();
       // Update pending badge
       var pendingCount = fresh.filter(function(b){ return b.status==='pending' && b.type!=='block'; }).length;
@@ -3584,6 +4227,38 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
         badge.classList.toggle('hidden', pendingCount === 0);
       }
     });
+  }
+
+  // 送出預約後會呼叫這個函式跳到預約的那一天。
+  // （原本的程式呼叫了它卻沒有定義，導致預約其實成功、畫面卻顯示「送出失敗」）
+  function renderCalendar(){
+    renderDayStrip();
+    renderTimeline();
+  }
+
+  // ---------- 即時同步 ----------
+  // 資料庫一有變動就更新畫面；若 Supabase 沒有開啟 Realtime，仍保留每 20 秒輪詢
+  var realtimeSeen = false, realtimeTimer = null, pollTick = 0;
+  function startRealtime(){
+    if(!supabaseReady || typeof supabaseClient.channel !== 'function') return;
+    try{
+      supabaseClient.channel('bookings-live')
+        .on('postgres_changes', { event:'*', schema:'public', table: TABLE_NAME }, function(){
+          realtimeSeen = true;
+          clearTimeout(realtimeTimer);
+          realtimeTimer = setTimeout(refreshData, 350);
+        })
+        .subscribe();
+    }catch(e){ console.warn('Realtime 未啟用，改用輪詢', e); }
+  }
+  function startPolling(){
+    setInterval(function(){
+      pollTick++;
+      if(document.hidden) return;                // 分頁在背景時不更新
+      if(realtimeSeen && pollTick % 3 !== 0) return; // Realtime 正常時，輪詢放慢為每 60 秒
+      refreshData();
+    }, 20000);
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) refreshData(); });
   }
 
   // ---------- init ----------
@@ -3606,6 +4281,7 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
         document.getElementById('applicantInput').value = savedName;
         document.getElementById('roomApplicant').value = savedName;
         document.getElementById('lookupNameInput').value = savedName;
+        myName = savedName; // 自動帶出「我的預約」
       }
     }catch(e){}
 
@@ -3771,14 +4447,38 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
       if(e.key === 'Enter'){ e.preventDefault(); handleLookup(); }
     });
 
-    document.getElementById('adminLinkBtn').addEventListener('click', openAdminPasswordModal);
+    document.getElementById('adminLinkBtn').addEventListener('click', function(){
+      if(isAdmin) showAdminPanel(); else openAdminPasswordModal();
+    });
+    document.getElementById('adminLogoutBtn').addEventListener('click', logoutAdmin);
+    document.getElementById('lookupResults').addEventListener('click', handleMyBookingsClick);
+
+    // 行事曆：點空白時段帶入預約表單（滑鼠移過時顯示預覽）
+    var gridEl = document.getElementById('timelineGrid');
+    gridEl.addEventListener('click', handleGridClick);
+    if(window.matchMedia && window.matchMedia('(hover: hover)').matches){
+      gridEl.addEventListener('mousemove', handleGridHover);
+      gridEl.addEventListener('mouseleave', function(){ if(slotGhost) slotGhost.style.display = 'none'; });
+    }
+
+    // 所有對話框：點背景或按 Esc 都可以關閉
+    document.querySelectorAll('.modal-overlay').forEach(function(ov){
+      ov.addEventListener('mousedown', function(e){ if(e.target === ov) ov.classList.add('hidden'); });
+    });
     document.getElementById('epClose').addEventListener('click', hideEventPopup);
     document.getElementById('eventPopupOverlay').addEventListener('click', hideEventPopup);
-    document.addEventListener('keydown', function(e){ if(e.key==='Escape') hideEventPopup(); });
+    document.addEventListener('keydown', function(e){
+      if(e.key !== 'Escape' && e.key !== 'Esc') return;
+      hideEventPopup();
+      document.querySelectorAll('.modal-overlay:not(.hidden)').forEach(function(ov){ ov.classList.add('hidden'); });
+    });
     document.getElementById('cancelAdminPasswordBtn').addEventListener('click', closeAdminPasswordModal);
     document.getElementById('submitAdminPasswordBtn').addEventListener('click', checkAdminPassword);
     document.getElementById('adminPasswordInput').addEventListener('keydown', function(e){
       if(e.key === 'Enter') checkAdminPassword();
+    });
+    document.getElementById('adminEmailInput').addEventListener('keydown', function(e){
+      if(e.key === 'Enter') document.getElementById('adminPasswordInput').focus();
     });
     document.getElementById('backToMainBtn').addEventListener('click', hideAdminPanel);
     document.getElementById('adminRefreshBtn').addEventListener('click', refreshData);
@@ -3834,13 +4534,22 @@ button:focus-visible, .mode-btn:focus-visible { outline-offset: 3px; }
       });
     });
 
+    detectSecureMode().then(restoreAdminSession);
+
     loadBookings().then(function(fresh){
       bookings = fresh;
       renderDayStrip();
       renderTimeline();
       renderUsageDashboard();
+      updateNameList();
+      renderMyBookings(true);
+      checkStatusChanges();
+      var pendingCount = fresh.filter(function(b){ return b.status==='pending' && b.type!=='block'; }).length;
+      var badge = document.getElementById('pendingBadge');
+      if(badge){ badge.textContent = pendingCount; badge.classList.toggle('hidden', pendingCount === 0); }
       handleQuickBook();
-      setInterval(refreshData, 20000);
+      startRealtime();
+      startPolling();
     });
   }
 
